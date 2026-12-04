@@ -1,0 +1,33 @@
+import time
+#Срез: создаёт новый список, память O(n)
+def reverse_slice(lst):
+    return lst[::-1]
+#reverse(): на месте, память O(1)
+def reverse_builtin(lst):
+    lst.reverse()
+    return lst
+data = list(range(10))
+a = data[:]
+res1 = reverse_slice(a)
+print("срез: ", res1, "исходный не изменён:", a == data)
+
+# reverse()
+b = data[:]
+print(f"До: b = {b}")
+result = b.reverse()
+print(f"reverse вернул: {result}")
+print(f"После: b = {b}")
+
+print()
+def measure(fn, n=1_000_000):
+    lst = list(range(n))
+    t0 = time.perf_counter()
+    fn(lst)
+    t1 = time.perf_counter()
+    return (t1 - t0) * 1000
+#Память, время
+for name, fn in [
+    ("lst[::-1]",        reverse_slice),
+    ("lst.reverse()",    reverse_builtin),
+]:
+    print(f"{name:15} {measure(fn):8.2f} мс")
