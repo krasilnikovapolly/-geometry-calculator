@@ -1,33 +1,51 @@
 import time
-#Срез: создаёт новый список, память O(n)
+import tracemalloc
 def reverse_slice(lst):
     return lst[::-1]
-#reverse(): на месте, память O(1)
 def reverse_builtin(lst):
     lst.reverse()
     return lst
-data = list(range(10))
+
+data = list(range(1, 11))
+print(f"Исходный список: {data}\n")
+
+# 1. Срез
 a = data[:]
-res1 = reverse_slice(a)
-print("срез: ", res1, "исходный не изменён:", a == data)
+print("Срез lst[::-1]")
+print(f"До среза:    a = {a}")
+res_slice = reverse_slice(a)
+print(f"Результат:   res = {res_slice}")
+print(f"После среза: a = {a}\n")
 
-# reverse()
+# 2. Reverse
 b = data[:]
-print(f"До: b = {b}")
-result = b.reverse()
-print(f"reverse вернул: {result}")
-print(f"После: b = {b}")
+print("Метод lst.reverse()")
+print(f"До reverse:  b = {b}")
+res_rev = reverse_builtin(b)
+print(f"Результат:   res = {res_rev}")
+print(f"После:       b = {b} \n")
 
-print()
-def measure(fn, n=1_000_000):
+def measure(fn, n=10):
     lst = list(range(n))
+    tracemalloc.start()
     t0 = time.perf_counter()
     fn(lst)
     t1 = time.perf_counter()
-    return (t1 - t0) * 1000
-#Память, время
+    current, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    if fn == reverse_slice:
+        iterations = n
+    elif fn == reverse_builtin:
+        iterations = n // 2
+    return (t1 - t0) * 1000, peak / 1024, iterations
+n = 10
+
+print(f"{'Подход':20}  {'Время':>10}  {'Память':>12}  {'Итераций':>12}")
+
 for name, fn in [
-    ("lst[::-1]",        reverse_slice),
-    ("lst.reverse()",    reverse_builtin),
+    ("lst[::-1]", reverse_slice),
+    ("lst.reverse()", reverse_builtin),
 ]:
-    print(f"{name:15} {measure(fn):8.2f} мс")
+    t_ms, mem_kb, iters = measure(fn, n)
+    print(f"{name:20}  {t_ms:10.2f}  {mem_kb:12.2f}  {iters:12,}")
